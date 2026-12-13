@@ -49,7 +49,20 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
 #lmap{width:100%;height:min(58vh,560px);min-height:300px;background:var(--sea)}
 .leaflet-tooltip.tt{font:700 13px Fredoka,Nunito,sans-serif;border:2px solid #14213d;border-radius:10px;padding:2px 8px;color:#14213d}
 .leaflet-tooltip.tl{font:800 12px Nunito,sans-serif;background:#14213d;color:#fff;border:0;border-radius:8px}
-.scene img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:3px solid var(--ink)}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-bottom:3px solid var(--ink);scrollbar-width:none}
+.gal figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
+.gal img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#ccd}
+.gal figcaption{position:absolute;left:8px;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:13px;line-height:1.3;padding:3px 8px;border-radius:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pinw{background:none;border:0}
+.pin{width:44px;height:44px;border-radius:50%;border:3px solid #14213d;background:#fffaf0;overflow:hidden;position:relative;box-shadow:0 2px 0 #14213d;display:grid;place-items:center}
+.pin img{width:100%;height:100%;object-fit:cover}
+.pin b{position:absolute;right:-1px;bottom:-1px;min-width:18px;height:18px;border-radius:9px;background:#14213d;color:#fff;font:800 11px/18px Nunito,sans-serif;text-align:center;padding:0 3px}
+.pin.done{border-color:#e63946}.pin.done b{background:#e63946}
+.pin.cur{transform:scale(1.25);border-color:#e63946;box-shadow:0 0 0 4px rgba(230,57,70,.35)}
+.pl{position:absolute;left:50%;top:52px;transform:translateX(-50%);white-space:nowrap;background:#fffaf0;color:#14213d;border:2px solid #14213d;border-radius:8px;padding:0 6px;font:700 12px Fredoka,Nunito,sans-serif}
+.pin.cur+.pl{background:#e63946;color:#fff;border-color:#e63946}
+#lmap.far .pin:not(.cur)+.pl{display:none}
+.leaflet-popup-content{font:700 13px Nunito,sans-serif;margin:8px 12px}
 .scene{position:relative}.cred{position:absolute;right:8px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:1px 8px;border-radius:6px}
 .busg{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:4px 16px}
 .busg summary{font-family:Fredoka,sans-serif;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -85,7 +98,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
       <span><i style="background:#009645"></i>EW</span><span><i style="background:#fa9e0d"></i>Circle</span><span><i style="background:#9900aa"></i>NE</span><span><i style="background:#005ec4"></i>Downtown</span><span><i style="background:#0c8599"></i>Bus</span><span><i style="background:repeating-linear-gradient(90deg,#666 0 4px,transparent 4px 7px)"></i>Walk</span>
     </div>
     <div class="hud">
-      <button class="pill" id="all">Whole day</button>
+      <span style="display:flex;gap:8px"><button class="pill" id="all">Whole day</button><button class="pill" id="now">Now</button></span>
       <span class="pill" id="count">Stop 1 of 10</span>
     </div>
   </div>
@@ -154,16 +167,21 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
 <li><b>Move to the back</b> and hold on. Watch your live location in Google Maps.</li>
 <li><b>Press the red bell once</b> when your stop is next. “Bus stopping” lights up.</li>
 <li><b>Tap out at the rear door</b> reader, then get off. If you forget, you’re charged the maximum fare for the route.</li>
-<li><b>Cash</b> works only with the exact fare (no change) and costs more. Use your card.</li></ol></details>
+<li><b>Cash</b> works only with the exact fare (no change) and costs more. Use your card.</li>
+<li><b>Transfers:</b> fares go by distance, and switching between bus and MRT counts as one journey.</li>
+<li><b>NUS shuttle D2</b> (to the dino museum) is free: no tapping.</li></ol></details>
 <style>.bus{padding:4px 18px 10px;box-shadow:none;border-width:2px}.bus summary{font-family:Fredoka,sans-serif;font-weight:700;font-size:19px;min-height:44px;display:flex;align-items:center;cursor:pointer}.bus ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}</style>
-  <details class="busg"><summary>How Singapore buses work</summary><ol>
-<li>Find your stop and bus number in Google Maps (or the SG BusLeh app). Every stop has a 5-digit code on its sign, and many show live arrival times.</li>
-<li>When your bus number appears, raise your arm. If nobody waves and nobody inside wants to get off, it can skip the stop.</li>
-<li>Board at the <b>front door</b> and tap the same contactless card or phone you use on the MRT. Take that one card out, so the reader doesn't see two.</li>
-<li>Watch the next-stop screen or Google Maps. Press the red <b>stop bell</b> before your stop.</li>
-<li>Get off at the <b>rear door</b> and <b>tap out again</b> on the reader there. If you forget, you're charged the maximum fare for that route.</li>
-<li>Fares go by distance. Bus to MRT transfers count as one trip, with no second boarding charge. Drivers don't give change for cash.</li>
-<li>The NUS campus shuttle (D2) is free: no tapping.</li></ol></details>
+  <details class="busg"><summary>First time in Singapore</summary><ol>
+<li><b>Paying:</b> tap a contactless card or phone for the MRT, buses and most shops. Carry a little SGD cash for hawker stalls. Many hawker stalls take PayNow QR, which usually needs a local bank app.</li>
+<li><b>Hawker manners:</b> a tissue packet on a seat means it's taken ("chope"). When you finish, return your tray and dishes to the tray-return point. That's the rule, not just good manners.</li>
+<li><b>MRT rules:</b> no eating or drinking, not even water, in the stations or on trains. You can be fined. On escalators, stand on the left and walk on the right.</li>
+<li><b>Weather:</b> expect hot, humid days and sudden heavy downpours, often in the afternoon. Malls and museums are cold inside, so carry a small umbrella.</li>
+<li><b>Water:</b> tap water is safe to drink. Refill your bottle at drinking fountains.</li>
+<li><b>Power:</b> plugs are UK-style 3-pin (Type G), 230V.</li>
+<li><b>Tipping:</b> not expected. Restaurants add a 10% service charge and 9% GST to the bill. Hawker prices are final.</li>
+<li><b>Street rules:</b> cross at crossings, smoke only in marked areas, and don't litter. Fines are real.</li>
+<li><b>Backup ride:</b> Grab or Gojek, or a metered taxi, if you're late or it's pouring.</li>
+<li><b>Emergency:</b> police 999, ambulance and fire 995.</li></ol></details>
   <p class="note">The map, scenes and bus paths are rough sketches, not to scale. Times are estimates. Check the day you visit: Lee Kong Chian is closed Mondays. Confirm your terminal in the SIA app 48 hours before you fly.</p>
 </section>
 </main>
@@ -179,8 +197,10 @@ const isBus=m=>MODE[m]&&MODE[m][2]===1;
 
 // places & stations [lon,lat]
 const T2=[103.9893,1.3556],CGA=[103.9886,1.3573],EXP=[103.9615,1.3345],TNM=[103.9465,1.3272],BDK=[103.93,1.324],KBG=[103.9129,1.3209],EUN=[103.903,1.3197],PYL=[103.8925,1.3177],ALJ=[103.8826,1.3164],KAL=[103.8716,1.3115],LAV=[103.8629,1.3074],BUG=[103.856,1.3006],CTH=[103.852,1.2932],RFP=[103.8514,1.284],TJP=[103.8455,1.2765],OTP=[103.8393,1.2804],TIB=[103.827,1.2862],RDH=[103.8168,1.2895],QNS=[103.8059,1.2945],CMW=[103.7983,1.3025],BNV=[103.7903,1.3072],ONN=[103.7871,1.2997],KTR=[103.7845,1.2934],HPV=[103.782,1.2828],PSP=[103.7914,1.2762],LBD=[103.8026,1.2723],TLB=[103.8096,1.2707],HBF=[103.8222,1.2653],CTN=[103.8443,1.2843],TLA=[103.8484,1.2822],DTN=[103.8529,1.2793],BFT=[103.8592,1.2818],FTC=[103.8443,1.2925],BCL=[103.8505,1.2985],BRB=[103.8506,1.2969],ESN=[103.8555,1.2934],PMN=[103.8606,1.2938],NCH=[103.8634,1.3],STD=[103.8752,1.3028],MTB=[103.8826,1.3061],DKT=[103.8885,1.3083];
+const NMS_={};const nm=(p,n)=>{NMS_[p.join()]=n};
 const RDB=[103.817,1.2893],HWS=[103.816,1.2766],MXW=[103.8448,1.2806],HOTEL=[103.8448,1.2822],LKC=[103.7737,1.3016],HW=[103.8155,1.2757],FD=[103.8644,1.2843],MB=[103.8711,1.2806],ST=[103.8637,1.2817],MBS=[103.8607,1.2834],HLX=[103.8603,1.2878],ESP=[103.8556,1.2899],MER=[103.8545,1.2868],LPS=[103.8505,1.2807],TEMP=[103.8443,1.2816],NMS=[103.8486,1.2966],JC=[103.9013,1.3128],JWL=[103.9894,1.3602],GBE=[103.8685,1.2815];
 
+nm(CGA,'Changi Airport MRT');nm(EXP,'Expo MRT');nm(TNM,'Tanah Merah MRT · change trains here');nm(BDK,'Bedok MRT');nm(KBG,'Kembangan MRT');nm(EUN,'Eunos MRT');nm(PYL,'Paya Lebar MRT');nm(ALJ,'Aljunied MRT');nm(KAL,'Kallang MRT');nm(LAV,'Lavender MRT');nm(BUG,'Bugis MRT');nm(CTH,'City Hall MRT');nm(RFP,'Raffles Place MRT');nm(TJP,'Tanjong Pagar MRT');nm(OTP,'Outram Park MRT');nm(TIB,'Tiong Bahru MRT');nm(RDH,'Redhill MRT');nm(QNS,'Queenstown MRT');nm(CMW,'Commonwealth MRT');nm(BNV,'Buona Vista MRT · change lines here');nm(ONN,'one-north MRT');nm(KTR,'Kent Ridge MRT');nm(HPV,'Haw Par Villa MRT');nm(PSP,'Pasir Panjang MRT');nm(LBD,'Labrador Park MRT');nm(TLB,'Telok Blangah MRT');nm(HBF,'HarbourFront MRT');nm(CTN,'Chinatown MRT');nm(TLA,'Telok Ayer MRT');nm(DTN,'Downtown MRT');nm(BFT,'Bayfront MRT');nm(FTC,'Fort Canning MRT');nm(BCL,'Bencoolen MRT');nm(BRB,'Bras Basah MRT');nm(ESN,'Esplanade MRT');nm(PMN,'Promenade MRT');nm(NCH,'Nicoll Highway MRT');nm(STD,'Stadium MRT');nm(MTB,'Mountbatten MRT');nm(DKT,'Dakota MRT');nm(RDB,'Bus stop outside Redhill MRT · board bus 145');nm(HWS,'Bus stop “Bef Telok Blangah Hts” · bus 145 · stairs up to the bridge');nm(MXW,'Maxwell Stn bus stop · get off bus 145');nm([103.776,1.3005],'NUS shuttle stop near the museum · get off D2');nm([103.8497,1.2934],'Bus stop “Armenian Ch”, Hill St · board bus 33');nm([103.9,1.3112],'Bus stop near Koon Seng Rd · get off bus 33');
 const DAYS=[[
 {t:'08:00',n:'Changi Airport T2',wp:'Changi Airport',s:'Land',at:T2,sc:'plane',
  look:'You land at Changi. Clear immigration and leave your check-in bag at the airport, then set off with just your backpack.',
@@ -204,7 +224,7 @@ const DAYS=[[
 {t:'16:30 – 18:15',n:'Flower Dome',wp:'Flower Dome',s:'Christmas trains',at:FD,sc:'dome',
  look:'A giant glass greenhouse. This year it holds the Christmas Train Show: miniature trains, Christmas trees and a Finnish corner with a reindeer and a log house.',
  go:[['walk',[HOTEL,CTN]],['DT',[CTN,TLA,DTN,BFT]],['walk',[BFT,MBS,FD]]],
- how:[['DT','Chinatown → Bayfront (3 stops)'],['walk','About 10 min through Gardens by the Bay to the domes']],
+ how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bayfront (3 stops)'],['walk','About 10 min through Gardens by the Bay to the domes']],
  friend:'Cloud forest & flower dome เลือกอันนึงก้พอ',tip:'The train show runs until 3 Jan 2027, 9am–9pm. Buy the Flower Dome ticket online.'},
 {t:'18:30 – 19:15',n:'Marina Barrage',wp:'Marina Barrage',s:'Sunset',at:MB,sc:'barrage',
  look:'A grassy sloped roof on top of a dam, with the whole skyline in front of you. People fly kites and picnic here. Sunset is around 7pm.',
@@ -333,37 +353,49 @@ function startLeaflet(){
     setTimeout(()=>{if(!tilesOK)stopLeaflet()},5000);
   }catch(e){stopLeaflet()}
 }
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumbs={};
+function pinIcon(q,k){return L.divIcon({className:'pinw',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="pin ${k===cur?'cur':k<cur?'done':''}">${thumbs[day+'-'+k]?`<img src="${esc(thumbs[day+'-'+k])}" alt="">`:''}<b>${k+1}</b></div><span class="pl">${esc(q.s)}</span>`})}
+function farCheck(){if(LM)$('#lmap').classList.toggle('far',LM.getZoom()<14)}
 function drawL(){
-  if(LG)LG.remove();LG=L.layerGroup().addTo(LM);legL={};stopL=[];lblL=null;const D=DAYS[day];
-  D.forEach((s,i)=>{if(!s.go)return;legL[i]=s.go.map(([m,p])=>{const w=m==='walk';const pl=L.polyline(p.map(LLp),{color:MODE[m][0],weight:w?4:6,dashArray:w?'2 9':null,opacity:.3,lineCap:'round'}).addTo(LG);if(!w)p.forEach(q=>L.circleMarker(LLp(q),{radius:3,color:'#333',weight:1,fillColor:'#fff',fillOpacity:1}).addTo(LG));return pl})});
-  D.forEach((s,i)=>{stopL[i]=L.circleMarker(LLp(s.at),{radius:8,color:'#14213d',weight:3,fillColor:'#fffaf0',fillOpacity:1}).addTo(LG)});
-  meL=L.circleMarker(LLp(D[0].at),{radius:10,color:'#fff',weight:3,fillColor:'#e63946',fillOpacity:1}).addTo(LG);
+  if(LG)LG.remove();LG=L.layerGroup().addTo(LM);legL={};stopL=[];lblL=null;const D=DAYS[day],d0=day;
+  D.forEach((s,i)=>{if(!s.go)return;legL[i]=s.go.map(([m,p])=>{const w=m==='walk';const pl=L.polyline(p.map(LLp),{color:MODE[m][0],weight:w?4:6,dashArray:w?'2 9':null,opacity:.3,lineCap:'round'}).addTo(LG);return pl});
+    s.go.forEach(([m,p])=>p.forEach(q=>{const n=NMS_[q.join()];if(n&&m!=='walk')L.circleMarker(LLp(q),{radius:5,color:'#333',weight:1.5,fillColor:'#fff',fillOpacity:1}).bindPopup(esc(n)).addTo(LG)}))});
+  D.forEach((s,i)=>{const mk=L.marker(LLp(s.at),{icon:pinIcon(s,i),zIndexOffset:200+i}).addTo(LG);mk.on('click',()=>go(i));stopL[i]=mk;
+    if(s.wp)wpData(s.wp).then(d=>{if(d.thumb&&day===d0&&stopL[i]===mk){thumbs[d0+'-'+i]=d.thumb;mk.setIcon(pinIcon(s,i))}})});
+  meL=L.circleMarker(LLp(D[0].at),{radius:7,color:'#fff',weight:3,fillColor:'#e63946',fillOpacity:1,interactive:false}).addTo(LG);
 }
 async function showL(i,animate,tok){
   const D=DAYS[day],s=D[i],lp=legPts(i);
   Object.keys(legL).forEach(k=>legL[k].forEach(l=>l.setStyle({opacity:+k===i?1:.3})));
-  D.forEach((q,k)=>{const m=stopL[k];m.setStyle({fillColor:k<=i?'#e63946':'#fffaf0'});m.unbindTooltip();if(k===i||k===i-1)m.bindTooltip(q.s,{permanent:true,direction:'top',offset:[0,-8],className:'tt'})});
+  D.forEach((q,k)=>{stopL[k].setIcon(pinIcon(q,k));stopL[k].setZIndexOffset(k===i?1000:200+k)});
   if(lblL){lblL.remove();lblL=null}
-  if(lp){const inf=legInfo(day,i);lblL=L.circleMarker(LLp(lp[Math.floor(lp.length/2)]),{radius:0,opacity:0,fillOpacity:0}).bindTooltip(inf.short+' '+inf.total+' min',{permanent:true,direction:'center',className:'tl'}).addTo(LG)}
+  if(lp){const inf=legInfo(day,i);lblL=L.circleMarker(LLp(lp[Math.floor(lp.length/2)]),{radius:0,opacity:0,fillOpacity:0,interactive:false}).bindTooltip(inf.short+' '+inf.total+' min',{permanent:true,direction:'center',className:'tl'}).addTo(LG)}
   const b=L.latLngBounds((lp||D.flatMap((q,k)=>legPts(k)||[q.at])).map(LLp));
-  if(!lp||!animate){LM.fitBounds(b,{padding:[40,40],animate:false});meL.setLatLng(LLp(s.at));return}
-  await new Promise(r=>{LM.once('moveend',r);LM.flyToBounds(b,{padding:[40,40],duration:reduce?0.01:0.9});setTimeout(r,1600)});
-  if(tok!==busy)return;
+  if(!lp||!animate){LM.fitBounds(b,{padding:[50,50],animate:false});meL.setLatLng(LLp(s.at));farCheck();return}
+  await new Promise(r=>{LM.once('moveend',r);LM.flyToBounds(b,{padding:[50,50],duration:reduce?0.01:0.9});setTimeout(r,1600)});
+  farCheck();if(tok!==busy)return;
   const ll=lp.map(LLp),seg=[];let tot=0;for(let k=1;k<ll.length;k++){const d=Math.hypot(ll[k][0]-ll[k-1][0],ll[k][1]-ll[k-1][1]);seg.push(d);tot+=d}
   await anim(Math.min(700+tot*9000,2200),t=>{if(tok!==busy)return;let d=tot*t,k=0;while(k<seg.length-1&&d>seg[k]){d-=seg[k];k++}const f=seg[k]?Math.min(d/seg[k],1):0;meL.setLatLng([ll[k][0]+(ll[k+1][0]-ll[k][0])*f,ll[k][1]+(ll[k+1][1]-ll[k][1])*f])});
 }
 // ---------- real photos from Wikipedia (also only when hosted) ----------
-const PH={};
+const WPC={};
+function wpData(t){
+  if(WPC[t])return WPC[t];
+  const k=encodeURIComponent(t.replace(/ /g,'_'));
+  WPC[t]=(async()=>{const out={thumb:null,lead:null,gallery:[]};if(!window.fetch)return out;
+    try{const j=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+k)).json();const o=j.originalimage,th=j.thumbnail;out.thumb=th?th.source:null;out.lead=(o&&th&&o.width>1200)?th.source.replace(/\/\d+px-/,'/1000px-'):(o?o.source:out.thumb)}catch(e){}
+    try{const j=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/media-list/'+k)).json();out.gallery=(j.items||[]).filter(x=>x.type==='image'&&x.srcset&&x.srcset.length&&/\.jpe?g$/i.test(x.title||'')&&!/map|logo|locator|flag|icon|diagram|plan|seal|coat/i.test(x.title||'')).slice(0,6).map(x=>{const u=x.srcset[x.srcset.length-1].src;return{src:(u.indexOf('//')===0?'https:':'')+u,cap:(x.caption&&x.caption.text)||''}})}catch(e){}
+    if(!out.gallery.length&&out.lead)out.gallery=[{src:out.lead,cap:''}];
+    return out})();
+  return WPC[t];
+}
 async function photo(s,tok){
-  if(!s.wp||!window.fetch)return;
-  try{
-    let u=PH[s.wp];
-    if(u===undefined){const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(s.wp.replace(/ /g,'_')));const j=await r.json();const o=j.originalimage,t=j.thumbnail;u=(o&&t&&o.width>1200)?t.source.replace(/\/\d+px-/,'/1000px-'):(o?o.source:t?t.source:null);PH[s.wp]=u}
-    if(!u||tok!==busy)return;
-    const img=new Image();img.alt=s.n;
-    img.onload=()=>{if(tok!==busy)return;const sc=$('#scene');sc.textContent='';sc.appendChild(img);const c=document.createElement('span');c.className='cred';c.textContent='Photo: Wikipedia';sc.appendChild(c)};
-    img.src=u;
-  }catch(e){}
+  if(!s.wp)return;
+  const d=await wpData(s.wp);if(tok!==busy||!d.gallery.length)return;
+  const im=new Image();
+  im.onload=()=>{if(tok!==busy)return;const g=d.gallery;$('#scene').innerHTML=`<div class="gal">${g.map((p,k)=>`<figure><img src="${esc(p.src)}" alt="${esc(s.n)}, photo ${k+1}">${p.cap?`<figcaption>${esc(p.cap.slice(0,140))}</figcaption>`:''}</figure>`).join('')}</div><span class="cred">${g.length>1?'Swipe · '+g.length+' photos · ':''}Wikimedia Commons</span>`};
+  im.src=d.gallery[0].src;
 }
 
 async function go(i,animate=true){
@@ -400,7 +432,8 @@ $('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#all').addEventListener('click',()=>{busy++;if(LM){LM.flyToBounds(L.latLngBounds(DAYS[day].flatMap((s,i)=>legPts(i)||[s.at]).map(LLp)),{padding:[40,40]});return}camera(fit(DAYS[day].flatMap((s,i)=>legPts(i)||[s.at])),800)});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')go(cur-1)});
 const ro=new ResizeObserver(()=>{setVB(vb);if(LM)LM.invalidateSize()});ro.observe(svg);ro.observe($('#lmap'));
-startLeaflet();
+$('#now').addEventListener('click',()=>{const n=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Singapore',hour:'2-digit',minute:'2-digit',hour12:false});let k=0;DAYS[day].forEach((q,j)=>{if(q.t.slice(0,5)<=n)k=j});go(k)});
+startLeaflet();if(LM)LM.on('zoomend',farCheck);
 setDay(0);
 }
 </script>
