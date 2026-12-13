@@ -99,7 +99,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
     </div>
     <div class="hud">
       <span style="display:flex;gap:8px"><button class="pill" id="all">Whole day</button><button class="pill" id="now">Now</button></span>
-      <span class="pill" id="count">Stop 1 of 10</span>
+      <span class="pill" id="count">Stop 1 of 12</span>
     </div>
   </div>
   <div class="nav" style="margin-top:12px"><button id="prev">← Back</button><button id="next">Next stop →</button></div>
@@ -198,20 +198,31 @@ const isBus=m=>MODE[m]&&MODE[m][2]===1;
 // places & stations [lon,lat]
 const T2=[103.9893,1.3556],CGA=[103.9886,1.3573],EXP=[103.9615,1.3345],TNM=[103.9465,1.3272],BDK=[103.93,1.324],KBG=[103.9129,1.3209],EUN=[103.903,1.3197],PYL=[103.8925,1.3177],ALJ=[103.8826,1.3164],KAL=[103.8716,1.3115],LAV=[103.8629,1.3074],BUG=[103.856,1.3006],CTH=[103.852,1.2932],RFP=[103.8514,1.284],TJP=[103.8455,1.2765],OTP=[103.8393,1.2804],TIB=[103.827,1.2862],RDH=[103.8168,1.2895],QNS=[103.8059,1.2945],CMW=[103.7983,1.3025],BNV=[103.7903,1.3072],ONN=[103.7871,1.2997],KTR=[103.7845,1.2934],HPV=[103.782,1.2828],PSP=[103.7914,1.2762],LBD=[103.8026,1.2723],TLB=[103.8096,1.2707],HBF=[103.8222,1.2653],CTN=[103.8443,1.2843],TLA=[103.8484,1.2822],DTN=[103.8529,1.2793],BFT=[103.8592,1.2818],FTC=[103.8443,1.2925],BCL=[103.8505,1.2985],BRB=[103.8506,1.2969],ESN=[103.8555,1.2934],PMN=[103.8606,1.2938],NCH=[103.8634,1.3],STD=[103.8752,1.3028],MTB=[103.8826,1.3061],DKT=[103.8885,1.3083];
 const NMS_={};const nm=(p,n)=>{NMS_[p.join()]=n};
+const DTE=[[103.9614,1.3418],[103.9545,1.3563],[103.9433,1.3557],[103.9384,1.3455],[103.9327,1.3367],[103.9184,1.3348],[103.9086,1.3349],[103.8999,1.3299],[103.8898,1.3266],[103.8832,1.3268],[103.8716,1.3213],[103.8627,1.3137],[103.8554,1.3052]];
 const RDB=[103.817,1.2893],HWS=[103.816,1.2766],MXW=[103.8448,1.2806],HOTEL=[103.8448,1.2822],LKC=[103.7737,1.3016],HW=[103.8155,1.2757],FD=[103.8644,1.2843],MB=[103.8711,1.2806],ST=[103.8637,1.2817],MBS=[103.8607,1.2834],HLX=[103.8603,1.2878],ESP=[103.8556,1.2899],MER=[103.8545,1.2868],LPS=[103.8505,1.2807],TEMP=[103.8443,1.2816],NMS=[103.8486,1.2966],JC=[103.9013,1.3128],JWL=[103.9894,1.3602],GBE=[103.8685,1.2815];
 
 nm(CGA,'Changi Airport MRT');nm(EXP,'Expo MRT');nm(TNM,'Tanah Merah MRT · change trains here');nm(BDK,'Bedok MRT');nm(KBG,'Kembangan MRT');nm(EUN,'Eunos MRT');nm(PYL,'Paya Lebar MRT');nm(ALJ,'Aljunied MRT');nm(KAL,'Kallang MRT');nm(LAV,'Lavender MRT');nm(BUG,'Bugis MRT');nm(CTH,'City Hall MRT');nm(RFP,'Raffles Place MRT');nm(TJP,'Tanjong Pagar MRT');nm(OTP,'Outram Park MRT');nm(TIB,'Tiong Bahru MRT');nm(RDH,'Redhill MRT');nm(QNS,'Queenstown MRT');nm(CMW,'Commonwealth MRT');nm(BNV,'Buona Vista MRT · change lines here');nm(ONN,'one-north MRT');nm(KTR,'Kent Ridge MRT');nm(HPV,'Haw Par Villa MRT');nm(PSP,'Pasir Panjang MRT');nm(LBD,'Labrador Park MRT');nm(TLB,'Telok Blangah MRT');nm(HBF,'HarbourFront MRT');nm(CTN,'Chinatown MRT');nm(TLA,'Telok Ayer MRT');nm(DTN,'Downtown MRT');nm(BFT,'Bayfront MRT');nm(FTC,'Fort Canning MRT');nm(BCL,'Bencoolen MRT');nm(BRB,'Bras Basah MRT');nm(ESN,'Esplanade MRT');nm(PMN,'Promenade MRT');nm(NCH,'Nicoll Highway MRT');nm(STD,'Stadium MRT');nm(MTB,'Mountbatten MRT');nm(DKT,'Dakota MRT');nm(RDB,'Bus stop outside Redhill MRT · board bus 145');nm(HWS,'Bus stop “Bef Telok Blangah Hts” · bus 145 · stairs up to the bridge');nm(MXW,'Maxwell Stn bus stop · get off bus 145');nm([103.776,1.3005],'NUS shuttle stop near the museum · get off D2');nm([103.8497,1.2934],'Bus stop “Armenian Ch”, Hill St · board bus 33');nm([103.9,1.3112],'Bus stop near Koon Seng Rd · get off bus 33');
 const DAYS=[[
 {t:'08:00',n:'Changi Airport T2',wp:'Changi Airport',s:'Land',at:T2,sc:'plane',
- look:'You land at Changi. Clear immigration and leave your check-in bag at the airport, then set off with just your backpack.',
+ look:'You land at Changi and head straight to the hotel. Either leave your big bag at T2 storage (Level 1, Arrival Hall North, 24 hours) or bring it with you to the hotel.',
  how:[['walk','Baggage storage is in T2 on Level 1, Arrival Hall North, next to the taxi queue. It is open 24 hours.'],['walk','If you land at T1 or T3, take the free Skytrain to T2 first. Then your bag is waiting at the same terminal you fly out from.']],
  tip:'Get a quick kaya toast breakfast before the long train ride west. Tap a contactless card at the MRT gates.'},
-{t:'10:45 – 12:30',n:'Lee Kong Chian Natural History Museum',wp:'Lee Kong Chian Natural History Museum',s:'Dino museum',at:LKC,sc:'dino',
+{t:'10:15',n:'Jyu Capsule Hotel · drop bags',s:'Drop bags',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
+ look:'Check-in is from 3pm, so leave your backpack at reception and ask whether early check-in is possible. Then head out light.',
+ go:[['walk',[T2,CGA]],['EW',[CGA,EXP]],['DT',[EXP,...DTE,BCL,FTC,CTN]],['walk',[CTN,HOTEL]]],
+ how:[['walk','Follow the Train to City signs to Changi Airport MRT (basement, between T2 and T3)'],['EW','Changi Airport → Expo (1 stop). Change trains here.'],['DT','Expo → Chinatown on the blue Downtown Line, with no more changes'],['walk','About 4 min to 46 Smith St']],
+ tip:'The hotel has luggage storage. If you brought the big bag, you can skip T2 storage tomorrow.'},
+{t:'10:30 – 11:00',n:'Chinatown temples',s:'Temples',wp:'Buddha Tooth Relic Temple and Museum',at:TEMP,sc:'temple',
+ look:'The red, multi-roofed Buddha Tooth Relic Temple, and nearby the colourful tiered tower of Sri Mariamman, Singapore’s oldest Hindu temple.',
+ go:[['walk',[HOTEL,TEMP]]],
+ how:[['walk','3–5 min. Both temples are in the streets around your hotel.']],
+ tip:'Cover your shoulders and knees for the temples. Moved here from Day 2.'},
+{t:'11:45 – 13:15',n:'Lee Kong Chian Natural History Museum',wp:'Lee Kong Chian Natural History Museum',s:'Dino museum',at:LKC,sc:'dino',
  look:'A green, rock-like building on the NUS campus. Inside are three huge sauropod skeletons and two floors of Southeast Asian wildlife.',
- go:[['walk',[T2,CGA]],['EW',[CGA,EXP,TNM,BDK,KBG,EUN,PYL,ALJ,KAL,LAV,BUG,CTH,RFP,TJP,OTP,TIB,RDH,QNS,CMW,BNV]],['CC',[BNV,ONN,KTR]],['NUS',[KTR,[103.7835,1.2955],[103.7800,1.2985],[103.7760,1.3005]]],['walk',[[103.7760,1.3005],LKC]]],
- how:[['walk','Follow the Train to City signs down to Changi Airport MRT (basement, between T2 and T3)'],['EW','Changi Airport → Tanah Merah. Change to the westbound train toward Tuas Link.'],['EW','Tanah Merah → Buona Vista (straight through the city)'],['CC','Buona Vista → Kent Ridge (2 stops)'],['NUS','Free NUS campus shuttle D2 instead of the uphill walk. From Kent Ridge MRT, go out Exit A to the bus stop by NUH and board D2. Ride 5 stops and get off at the stop for the museum (Museum / Kent Ridge Crescent). It is a free campus shuttle, so you don’t tap your card.'],['walk','2–3 min to the museum entrance at 2 Conservatory Drive']],
- friend:'อันนี้แอบชอบสุด',tip:'Open Tue–Sun, 10am–6pm. Last entry 4:30pm. Closed Mondays. Book on SISTIC. Have lunch at an NUS canteen next door.'},
-{t:'13:30 – 14:15',n:'Henderson Waves',wp:'Henderson Waves',s:'Wave bridge',at:HW,sc:'wave',
+ go:[['walk',[TEMP,CTN]],['NE',[CTN,OTP]],['EW',[OTP,TIB,RDH,QNS,CMW,BNV]],['CC',[BNV,ONN,KTR]],['NUS',[KTR,[103.7835,1.2955],[103.7800,1.2985],[103.7760,1.3005]]],['walk',[[103.7760,1.3005],LKC]]],
+ how:[['walk','Back to Chinatown MRT'],['NE','Chinatown → Outram Park (1 stop). Change to the green line.'],['EW','Outram Park → Buona Vista (5 stops, toward Tuas Link)'],['CC','Buona Vista → Kent Ridge (2 stops)'],['NUS','Free NUS campus shuttle D2 instead of the uphill walk. From Kent Ridge MRT, go out Exit A to the bus stop by NUH and board D2. Ride 5 stops and get off at the stop for the museum (Museum / Kent Ridge Crescent). It is a free campus shuttle, so you don’t tap your card.'],['walk','2–3 min to the museum entrance at 2 Conservatory Drive']],
+ friend:'อันนี้แอบชอบสุด',tip:'Open Tue–Sun, 10am–6pm. Last entry 4:30pm. Closed Mondays. Book on SISTIC. Have a quick lunch at an NUS canteen next door, or grab food in Chinatown before you go.'},
+{t:'14:10 – 14:40',n:'Henderson Waves',wp:'Henderson Waves',s:'Wave bridge',at:HW,sc:'wave',
  look:'A curvy wooden bridge high above the treetops. Its timber ribs rise and dip like waves.',
  go:[['walk',[LKC,KTR]],['CC',[KTR,ONN,BNV]],['EW',[BNV,CMW,QNS,RDH]],['walk',[RDH,RDB]],['B145',[RDB,[103.8195,1.2866],[103.8197,1.2835],[103.818,1.2803],HWS]],['walk',[HWS,HW]]],
  how:[['walk','Downhill through NUS back to Kent Ridge MRT'],['CC','Kent Ridge → Buona Vista (2 stops)'],['EW','Buona Vista → Redhill (3 stops, toward Pasir Ris)'],['B145','Bus 145 (toward Toa Payoh) from the stop right outside Redhill MRT. Ride about 7 stops down Henderson Road and get off at “Bef Telok Blangah Hts”. The bridge is right above you.'],['walk','Take the staircase next to the bus stop up to the bridge']],
@@ -253,17 +264,12 @@ const DAYS=[[
  tip:'Set an alarm. You want to be out the door at 9am.'}
 ],[
 {t:'09:00',n:'Check out',wp:'Chinatown, Singapore',s:'Start',at:HOTEL,sc:'capsule',
- look:'Pack your backpack and head out. Checkout is by 11am, so 9am leaves plenty of time.',
- how:[['walk','You start at 46 Smith St']],tip:'Today you can sweat. Your clean clothes are in the bag at the airport.'},
-{t:'09:00 – 09:45',n:'Chinatown temples',wp:'Buddha Tooth Relic Temple and Museum',s:'Temples',at:TEMP,sc:'temple',
- look:'The red, multi-roofed Buddha Tooth Relic Temple, and nearby the colourful tiered tower of Sri Mariamman, Singapore’s oldest Hindu temple.',
- go:[['walk',[HOTEL,TEMP]]],
- how:[['walk','3–5 min. Both temples are in the streets around your hotel.']],
- tip:'Cover your shoulders and knees for the temples.'},
+ look:'Slow morning, since the temples are done. Check out (by 11am) and have breakfast at a hawker near the hotel before the museum opens at 10.',
+ how:[['walk','You start at 46 Smith St']],tip:'Your friend says skip the famous Maxwell chicken rice. If your big bag is at the hotel, bring it along today (no T2 storage stop).'},
 {t:'10:00 – 11:30',n:'National Museum',wp:'National Museum of Singapore',s:'Museum',at:NMS,sc:'museum',
  look:'A white neoclassical building with a stained-glass dome. Inside is 700 years of Singapore history, with immersive galleries.',
- go:[['walk',[TEMP,CTN]],['DT',[CTN,FTC,BCL]],['walk',[BCL,NMS]]],
- how:[['walk','Walk to Chinatown MRT'],['DT','Chinatown → Bencoolen (2 stops)'],['walk','About 5 min to 93 Stamford Rd']],
+ go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL]],['walk',[BCL,NMS]]],
+ how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bencoolen (2 stops)'],['walk','About 5 min to 93 Stamford Rd']],
  friend:'national museum แล้วแต่ exhibition ช่วงนั้นด้วย',tip:'Open daily 10am–7pm. Tourists pay S$24.'},
 {t:'12:00 – 13:00',n:'Joo Chiat',wp:'Joo Chiat',s:'Shophouses',at:JC,sc:'shophouses',
  look:'Rows of pastel Peranakan shophouses with ornate tiles, plus cafés. Koon Seng Road is the classic photo spot.',
@@ -282,7 +288,7 @@ const DAYS=[[
  tip:'SIA flights to Bangkok use T2. Confirm your terminal in the SIA app 48 hours before you fly.'}
 ]];
 
-const MINS=[[[null,null],[5,8,40,4,8,3],[12,4,6,12,5],[5,20,5],[4,6,12],[18],[15],[25],[10],[15]],[[null],[4],[4,4,5],[5,30,3],[10,8,6,8],[10,null]]];
+const MINS=[[[null,null],[5,3,40,4],[4],[4,2,12,4,8,3],[12,4,6,12,5],[5,20,5],[4,6,12],[18],[15],[25],[10],[15]],[[null],[4,4,5],[5,30,3],[10,8,6,8],[10,null]]];
 const IC={walk:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="13" cy="4" r="2.2"/><path d="M11 7.5l-3 2.2-1.2 4 1.8.5 1-3.2 1.3-.9-1.4 6.2-3.2 5.2 1.7 1 3.3-5.4 1.9 2v4.9h1.9v-5.8l-2.3-2.6.7-3.2 1.1 1.8h3.4v-1.8h-2.4l-1.8-3c-.4-.6-1-1-1.8-1-.5 0-.9.1-1.3.3z"/></svg>',train:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4 0-7 .5-7 4v9.5A3.5 3.5 0 008.5 19L7 20.5v.5h2l2-2h2l2 2h2v-.5L15.5 19a3.5 3.5 0 003.5-3.5V6c0-3.5-3-4-7-4zM8.5 17a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm7 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 11H7V6h10v5z"/></svg>'};
 IC.bus='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .9.4 1.7 1 2.2V20a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1.8c.6-.5 1-1.3 1-2.2V6c0-3.5-3.6-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM18 11H6V6h12v5z"/></svg>';
 const LL=p=>p[1]+','+p[0];
