@@ -62,6 +62,9 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
 .pl{position:absolute;left:50%;top:52px;transform:translateX(-50%);white-space:nowrap;background:#fffaf0;color:#14213d;border:2px solid #14213d;border-radius:8px;padding:0 6px;font:700 12px Fredoka,Nunito,sans-serif}
 .pin.cur+.pl{background:#e63946;color:#fff;border-color:#e63946}
 #lmap.far .pin:not(.cur)+.pl{display:none}
+.gps{fill:#1a73e8;stroke:#fff}
+#loc.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#locmsg{margin:8px 2px 0;font-size:14px;color:var(--soft)}
 .leaflet-popup-content{font:700 13px Nunito,sans-serif;margin:8px 12px}
 .scene{position:relative}.cred{position:absolute;right:8px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:1px 8px;border-radius:6px}
 .busg{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:4px 16px}
@@ -98,10 +101,11 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
       <span><i style="background:#009645"></i>EW</span><span><i style="background:#fa9e0d"></i>Circle</span><span><i style="background:#9900aa"></i>NE</span><span><i style="background:#005ec4"></i>Downtown</span><span><i style="background:#0c8599"></i>Bus</span><span><i style="background:repeating-linear-gradient(90deg,#666 0 4px,transparent 4px 7px)"></i>Walk</span>
     </div>
     <div class="hud">
-      <span style="display:flex;gap:8px"><button class="pill" id="all">Whole day</button><button class="pill" id="now">Now</button></span>
+      <span style="display:flex;gap:8px"><button class="pill" id="all">Day</button><button class="pill" id="now">Now</button><button class="pill" id="loc">Find me</button></span>
       <span class="pill" id="count">Stop 1 of 12</span>
     </div>
   </div>
+  <p id="locmsg" hidden></p>
   <div class="nav" style="margin-top:12px"><button id="prev">← Back</button><button id="next">Next stop →</button></div>
   <div class="strip" id="strip" aria-label="Stops"></div>
 </section>
@@ -192,7 +196,7 @@ main{max-width:1240px;margin:0 auto;padding:0 16px 32px;display:grid;gap:16px;gr
 const $=s=>document.querySelector(s);
 const NS='http://www.w3.org/2000/svg';
 const K=4000,P=([lo,la])=>[(lo-103.62)*K,(1.48-la)*K];
-const MODE={EW:['#009645','East-West Line'],CC:['#fa9e0d','Circle Line'],NE:['#9900aa','North East Line'],DT:['#005ec4','Downtown Line'],walk:['#6b7280','Walk'],NUS:['#0c8599','NUS shuttle D2',1],B33:['#0c8599','Bus 33',1],B145:['#0c8599','Bus 145',1]};
+const MODE={EW:['#009645','East-West Line'],CC:['#fa9e0d','Circle Line'],NE:['#9900aa','North East Line'],DT:['#005ec4','Downtown Line'],walk:['#6b7280','Walk'],NUS:['#0c8599','NUS shuttle D2',1],B33:['#0c8599','Bus 33',1],B145:['#0c8599','Bus 145',1],SX:['#c2255c','Sentosa Express',0,'Monorail']};
 const isBus=m=>MODE[m]&&MODE[m][2]===1;
 
 // places & stations [lon,lat]
@@ -202,93 +206,100 @@ const DTE=[[103.9614,1.3418],[103.9545,1.3563],[103.9433,1.3557],[103.9384,1.345
 const RDB=[103.817,1.2893],HWS=[103.816,1.2766],MXW=[103.8448,1.2806],HOTEL=[103.8448,1.2822],LKC=[103.7737,1.3016],HW=[103.8155,1.2757],FD=[103.8644,1.2843],MB=[103.8711,1.2806],ST=[103.8637,1.2817],MBS=[103.8607,1.2834],HLX=[103.8603,1.2878],ESP=[103.8556,1.2899],MER=[103.8545,1.2868],LPS=[103.8505,1.2807],TEMP=[103.8443,1.2816],NMS=[103.8486,1.2966],JC=[103.9013,1.3128],JWL=[103.9894,1.3602],GBE=[103.8685,1.2815];
 
 nm(CGA,'Changi Airport MRT');nm(EXP,'Expo MRT');nm(TNM,'Tanah Merah MRT · change trains here');nm(BDK,'Bedok MRT');nm(KBG,'Kembangan MRT');nm(EUN,'Eunos MRT');nm(PYL,'Paya Lebar MRT');nm(ALJ,'Aljunied MRT');nm(KAL,'Kallang MRT');nm(LAV,'Lavender MRT');nm(BUG,'Bugis MRT');nm(CTH,'City Hall MRT');nm(RFP,'Raffles Place MRT');nm(TJP,'Tanjong Pagar MRT');nm(OTP,'Outram Park MRT');nm(TIB,'Tiong Bahru MRT');nm(RDH,'Redhill MRT');nm(QNS,'Queenstown MRT');nm(CMW,'Commonwealth MRT');nm(BNV,'Buona Vista MRT · change lines here');nm(ONN,'one-north MRT');nm(KTR,'Kent Ridge MRT');nm(HPV,'Haw Par Villa MRT');nm(PSP,'Pasir Panjang MRT');nm(LBD,'Labrador Park MRT');nm(TLB,'Telok Blangah MRT');nm(HBF,'HarbourFront MRT');nm(CTN,'Chinatown MRT');nm(TLA,'Telok Ayer MRT');nm(DTN,'Downtown MRT');nm(BFT,'Bayfront MRT');nm(FTC,'Fort Canning MRT');nm(BCL,'Bencoolen MRT');nm(BRB,'Bras Basah MRT');nm(ESN,'Esplanade MRT');nm(PMN,'Promenade MRT');nm(NCH,'Nicoll Highway MRT');nm(STD,'Stadium MRT');nm(MTB,'Mountbatten MRT');nm(DKT,'Dakota MRT');nm(RDB,'Bus stop outside Redhill MRT · board bus 145');nm(HWS,'Bus stop “Bef Telok Blangah Hts” · bus 145 · stairs up to the bridge');nm(MXW,'Maxwell Stn bus stop · get off bus 145');nm([103.776,1.3005],'NUS shuttle stop near the museum · get off D2');nm([103.8497,1.2934],'Bus stop “Armenian Ch”, Hill St · board bus 33');nm([103.9,1.3112],'Bus stop near Koon Seng Rd · get off bus 33');
+const PPC=[103.8429,1.2848],HBS=[103.8216,1.2652],VCS=[103.8221,1.2642],RWST=[103.8213,1.2573],OCE=[103.8191,1.2585];
+nm(PPC,'People’s Park Complex · money changers');nm(HBS,'HarbourFront Stn / VivoCity bus stop · get off bus 145');nm(VCS,'VivoCity Level 3 · Sentosa Express station');nm(RWST,'Resorts World station · Sentosa Express');
 const DAYS=[[
-{t:'08:00',n:'Changi Airport T2',wp:'Changi Airport',s:'Land',at:T2,sc:'plane',
- look:'You land at Changi and head straight to the hotel. Either leave your big bag at T2 storage (Level 1, Arrival Hall North, 24 hours) or bring it with you to the hotel.',
- how:[['walk','Baggage storage is in T2 on Level 1, Arrival Hall North, next to the taxi queue. It is open 24 hours.'],['walk','If you land at T1 or T3, take the free Skytrain to T2 first. Then your bag is waiting at the same terminal you fly out from.']],
- tip:'Get a quick kaya toast breakfast before the long train ride west. Tap a contactless card at the MRT gates.'},
+{t:'08:00',n:'Changi Airport T2',s:'Land',wp:'Changi Airport',at:T2,sc:'plane',
+ look:'You land at Changi and take your big bag straight to the hotel.',
+ how:[['walk','Clear immigration and collect your bag'],['walk','ATMs are in the arrival halls if you want cash before leaving']],
+ tip:'Done ✓'},
 {t:'10:15',n:'Jyu Capsule Hotel · drop bags',s:'Drop bags',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
- look:'Check-in is from 3pm, so leave your backpack at reception and ask whether early check-in is possible. Then head out light.',
+ look:'Check-in is from 3pm, so leave your big bag and backpack at reception and ask whether early check-in is possible. Then head out light.',
  go:[['walk',[T2,CGA]],['EW',[CGA,EXP]],['DT',[EXP,...DTE,BCL,FTC,CTN]],['walk',[CTN,HOTEL]]],
- how:[['walk','Follow the Train to City signs to Changi Airport MRT (basement, between T2 and T3)'],['EW','Changi Airport → Expo (1 stop). Change trains here.'],['DT','Expo → Chinatown on the blue Downtown Line, with no more changes'],['walk','About 4 min to 46 Smith St']],
- tip:'The hotel has luggage storage. If you brought the big bag, you can skip T2 storage tomorrow.'},
-{t:'10:30 – 11:00',n:'Chinatown temples',s:'Temples',wp:'Buddha Tooth Relic Temple and Museum',at:TEMP,sc:'temple',
- look:'The red, multi-roofed Buddha Tooth Relic Temple, and nearby the colourful tiered tower of Sri Mariamman, Singapore’s oldest Hindu temple.',
- go:[['walk',[HOTEL,TEMP]]],
- how:[['walk','3–5 min. Both temples are in the streets around your hotel.']],
- tip:'Cover your shoulders and knees for the temples. Moved here from Day 2.'},
-{t:'11:45 – 13:15',n:'Lee Kong Chian Natural History Museum',wp:'Lee Kong Chian Natural History Museum',s:'Dino museum',at:LKC,sc:'dino',
+ how:[['walk','Train to City signs to Changi Airport MRT'],['EW','Changi Airport → Expo (1 stop). Change trains here.'],['DT','Expo → Chinatown on the blue Downtown Line, with no more changes'],['walk','About 4 min to 46 Smith St']],
+ tip:'The hotel keeps luggage. Keep your passport, phone, card and a water bottle with you.'},
+{t:'10:30',n:'Cash: People’s Park money changers',s:'Cash',wp:'People\'s Park Complex',at:PPC,sc:'cash',
+ look:'People’s Park Complex, the big building beside Chinatown MRT, has lots of money changer counters. Change baht or dollars into SGD here.',
+ go:[['walk',[HOTEL,PPC]]],
+ how:[['walk','About 3 min from the hotel, by Chinatown MRT (Park Road / Eu Tong Sen St)']],
+ tip:'Compare the rate boards at 2–3 counters, and count your notes at the counter. If you’d rather use an ATM, Chinatown Point mall next door has bank ATMs. Choose to be charged in SGD, and check the fee before you confirm. S$50–80 is plenty for hawkers.'},
+{t:'11:45 – 13:15',n:'Lee Kong Chian Natural History Museum',s:'Dino museum',wp:'Lee Kong Chian Natural History Museum',at:LKC,sc:'dino',
  look:'A green, rock-like building on the NUS campus. Inside are three huge sauropod skeletons and two floors of Southeast Asian wildlife.',
- go:[['walk',[TEMP,CTN]],['NE',[CTN,OTP]],['EW',[OTP,TIB,RDH,QNS,CMW,BNV]],['CC',[BNV,ONN,KTR]],['NUS',[KTR,[103.7835,1.2955],[103.7800,1.2985],[103.7760,1.3005]]],['walk',[[103.7760,1.3005],LKC]]],
- how:[['walk','Back to Chinatown MRT'],['NE','Chinatown → Outram Park (1 stop). Change to the green line.'],['EW','Outram Park → Buona Vista (5 stops, toward Tuas Link)'],['CC','Buona Vista → Kent Ridge (2 stops)'],['NUS','Free NUS campus shuttle D2 instead of the uphill walk. From Kent Ridge MRT, go out Exit A to the bus stop by NUH and board D2. Ride 5 stops and get off at the stop for the museum (Museum / Kent Ridge Crescent). It is a free campus shuttle, so you don’t tap your card.'],['walk','2–3 min to the museum entrance at 2 Conservatory Drive']],
- friend:'อันนี้แอบชอบสุด',tip:'Open Tue–Sun, 10am–6pm. Last entry 4:30pm. Closed Mondays. Book on SISTIC. Have a quick lunch at an NUS canteen next door, or grab food in Chinatown before you go.'},
-{t:'14:10 – 14:40',n:'Henderson Waves',wp:'Henderson Waves',s:'Wave bridge',at:HW,sc:'wave',
+ go:[['walk',[PPC,CTN]],['NE',[CTN,OTP]],['EW',[OTP,TIB,RDH,QNS,CMW,BNV]],['CC',[BNV,ONN,KTR]],['NUS',[KTR,[103.7835,1.2955],[103.78,1.2985],[103.776,1.3005]]],['walk',[[103.776,1.3005],LKC]]],
+ how:[['walk','Into Chinatown MRT'],['NE','Chinatown → Outram Park (1 stop). Change to the green line.'],['EW','Outram Park → Buona Vista (5 stops, toward Tuas Link)'],['CC','Buona Vista → Kent Ridge (2 stops)'],['NUS','Free NUS shuttle D2. From Kent Ridge MRT Exit A, go to the bus stop and board D2. Ride 5 stops to the museum stop. No tapping.'],['walk','2–3 min to 2 Conservatory Drive']],
+ friend:'อันนี้แอบชอบสุด',tip:'Open Tue–Sun, 10am–6pm, last entry 4:30pm. Buy the ticket at the counter or on SISTIC. Have lunch at an NUS canteen next door.'},
+{t:'14:10 – 14:40',n:'Henderson Waves',s:'Wave bridge',wp:'Henderson Waves',at:HW,sc:'wave',
  look:'A curvy wooden bridge high above the treetops. Its timber ribs rise and dip like waves.',
  go:[['walk',[LKC,KTR]],['CC',[KTR,ONN,BNV]],['EW',[BNV,CMW,QNS,RDH]],['walk',[RDH,RDB]],['B145',[RDB,[103.8195,1.2866],[103.8197,1.2835],[103.818,1.2803],HWS]],['walk',[HWS,HW]]],
- how:[['walk','Downhill through NUS back to Kent Ridge MRT'],['CC','Kent Ridge → Buona Vista (2 stops)'],['EW','Buona Vista → Redhill (3 stops, toward Pasir Ris)'],['B145','Bus 145 (toward Toa Payoh) from the stop right outside Redhill MRT. Ride about 7 stops down Henderson Road and get off at “Bef Telok Blangah Hts”. The bridge is right above you.'],['walk','Take the staircase next to the bus stop up to the bridge']],
- friend:'National parks · ถ้าชอบเดินป่าเบาๆ',tip:'The bus drops you under the bridge, so you skip the long uphill hike and stay drier. Buses come about every 10–15 min. Stay about 20 minutes.'},
-{t:'15:15',n:'Jyu Capsule Hotel',wp:'Chinatown, Singapore',s:'Check in',at:HOTEL,sc:'capsule',
- look:'Your pod at 46 Smith Street, levels 2 and 3, in the middle of Chinatown. Check in, shower and reset.',
- go:[['walk',[HW,HWS]],['B145',[HWS,[103.814,1.2735],[103.8175,1.2702],HBF,[103.8305,1.2705],[103.8395,1.2735],[103.8435,1.2775],MXW]],['walk',[MXW,HOTEL]]],
- how:[['walk','Back down the stairs to the same bus stop, “Bef Telok Blangah Hts”'],['B145','Bus 145 again, same direction (toward Toa Payoh). It runs past HarbourFront and up Tanjong Pagar Road. Get off at the Maxwell Stn stop on South Bridge Road (about 20 min).'],['walk','About 5 min to 46 Smith St']],
- tip:'Check-in opens at 3pm. Queic by Olivia (41 Kreta Ayer Rd) is about 5 min away for your friend’s cheesecake. That shop may be closed Mon–Tue, but the Jewel branch is open daily.'},
-{t:'16:30 – 18:15',n:'Flower Dome',wp:'Flower Dome',s:'Christmas trains',at:FD,sc:'dome',
- look:'A giant glass greenhouse. This year it holds the Christmas Train Show: miniature trains, Christmas trees and a Finnish corner with a reindeer and a log house.',
- go:[['walk',[HOTEL,CTN]],['DT',[CTN,TLA,DTN,BFT]],['walk',[BFT,MBS,FD]]],
- how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bayfront (3 stops)'],['walk','About 10 min through Gardens by the Bay to the domes']],
- friend:'Cloud forest & flower dome เลือกอันนึงก้พอ',tip:'The train show runs until 3 Jan 2027, 9am–9pm. Buy the Flower Dome ticket online.'},
-{t:'18:30 – 19:15',n:'Marina Barrage',wp:'Marina Barrage',s:'Sunset',at:MB,sc:'barrage',
- look:'A grassy sloped roof on top of a dam, with the whole skyline in front of you. People fly kites and picnic here. Sunset is around 7pm.',
- go:[['walk',[FD,GBE,MB]]],
- how:[['walk','About 15–20 min east along the bay from the domes']],
- friend:'Sunset & cycling at Marina Barrage',tip:'Your friend cycles this loop. Walking it is flat and easy, and you get the sunset either way.'},
-{t:'19:45',n:'Supertree Grove',wp:'Supertree Grove',s:'Light show',at:ST,sc:'supertree',
+ how:[['walk','Downhill through NUS to Kent Ridge MRT'],['CC','Kent Ridge → Buona Vista (2 stops)'],['EW','Buona Vista → Redhill (3 stops, toward Pasir Ris)'],['B145','Bus 145 (toward Toa Payoh) from the stop outside Redhill MRT. Ride about 7 stops and get off at “Bef Telok Blangah Hts”, right under the bridge.'],['walk','Take the staircase next to the stop up to the bridge']],
+ friend:'National parks · ถ้าชอบเดินป่าเบาๆ',tip:'Stay about 20 minutes. Buses come about every 10–15 min.'},
+{t:'15:20 – 17:00',n:'Singapore Oceanarium',s:'Oceanarium',wp:'S.E.A. Aquarium',at:OCE,sc:'aquarium',
+ look:'A huge aquarium on Sentosa: floor-to-ceiling tanks with manta rays, sharks and jellyfish. Cool and air-conditioned, a good escape from the afternoon heat.',
+ go:[['walk',[HW,HWS]],['B145',[HWS,[103.814,1.2735],[103.8175,1.2702],HBS]],['walk',[HBS,VCS]],['SX',[VCS,RWST]],['walk',[RWST,OCE]]],
+ how:[['walk','Back down the stairs to the same bus stop'],['B145','Bus 145 again, same direction. Get off at HarbourFront Stn / VivoCity (about 10 min).'],['walk','Go up to VivoCity Level 3, Lobby L, to the Sentosa Express station'],['SX','Sentosa Express to Resorts World (1 stop). Tap your card at the gate. It costs S$4 one time, and the ride back is free.'],['walk','Follow the signs to Singapore Oceanarium']],
+ friend:'oceanarium ใหญ่ละก้ดีมาก เหมาะกะหลบร้อน',tip:'Tourist tickets are about S$55 at weekends. Opening hours change by date, so check today\'s last entry on the Resorts World Sentosa site or at the counter. Plan on 1.5–2 hours.'},
+{t:'17:30',n:'Jyu Capsule Hotel · check in',s:'Check in',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
+ look:'Check in, collect your bags, shower and rest before the night walk.',
+ go:[['walk',[OCE,RWST]],['SX',[RWST,VCS]],['NE',[HBF,OTP,CTN]],['walk',[CTN,HOTEL]]],
+ how:[['walk','Back to Resorts World station'],['SX','Sentosa Express to VivoCity (free)'],['NE','From HarbourFront MRT (under VivoCity), take the purple line → Chinatown (2 stops)'],['walk','4 min to 46 Smith St']],
+ tip:'Queic by Olivia (41 Kreta Ayer Rd), your friend’s cheesecake pick, is about 5 min away. It may close around 7pm.'},
+{t:'18:45 – 19:15',n:'Marina Barrage',s:'Sunset',wp:'Marina Barrage',at:MB,sc:'barrage',
+ look:'A grassy sloped roof on top of a dam, with the whole skyline in front of you. Sunset is around 7pm.',
+ go:[['walk',[HOTEL,CTN]],['DT',[CTN,TLA,DTN,BFT]],['walk',[BFT,MBS,FD,GBE,MB]]],
+ how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bayfront (3 stops)'],['walk','Through Gardens by the Bay past the domes to the Barrage (about 25 min)']],
+ friend:'Sunset & cycling at Marina Barrage',tip:'You walk past the Flower Dome on the way. It’s open until 9pm if you want it another time; today it’s optional.'},
+{t:'19:45',n:'Supertree Grove',s:'Light show',wp:'Supertree Grove',at:ST,sc:'supertree',
  look:'Steel “trees” 25–50 m tall, covered in plants. At night they light up to music in Garden Rhapsody.',
  go:[['walk',[MB,GBE,ST]]],
  how:[['walk','About 15 min back west to the Grove']],
  tip:'Garden Rhapsody plays at 7:45pm and 8:45pm and is free. Lie back on the ground benches.'},
-{t:'20:15 – 21:00',n:'Merlion & MBS at night',wp:'Merlion',s:'Merlion',at:MER,sc:'merlion',
+{t:'20:15 – 21:00',n:'Merlion & MBS at night',s:'Merlion',wp:'Merlion',at:MER,sc:'merlion',
  look:'The half-lion, half-fish statue spouting water into the bay, with Marina Bay Sands lit up across the water.',
  go:[['walk',[ST,MBS,HLX,ESP,MER]]],
  how:[['walk','Through MBS, over the Helix Bridge, along the Esplanade waterfront (about 25 min)']],
  friend:'merlion and mbs at night 🔛🔝 กลางคืนสวยกว่ากลางวันมากก',tip:'This route is busy and well lit at night.'},
-{t:'21:30',n:'Lau Pa Sat satay',wp:'Lau Pa Sat',s:'Satay',at:LPS,sc:'satay',
+{t:'21:30',n:'Lau Pa Sat satay',s:'Satay',wp:'Lau Pa Sat',at:LPS,sc:'satay',
  look:'A Victorian octagonal market hall with a clock tower. At night the street beside it fills with smoky satay grills.',
  go:[['walk',[MER,[103.8518,1.2838],LPS]]],
  how:[['walk','About 10 min south through Raffles Place']],
- friend:'กินใน hawker ก้พอ · lau pa sat satay',tip:'Satay Street runs from about 6:30pm to midnight.'},
-{t:'22:30',n:'Back to the pod',wp:'Chinatown, Singapore',s:'Sleep',at:HOTEL,sc:'capsule',
+ friend:'กินใน hawker ก้พอ · lau pa sat satay',tip:'Satay Street runs from about 6:30pm to midnight. Some stalls take cash only.'},
+{t:'22:30',n:'Back to the pod',s:'Sleep',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
  look:'A 15-minute walk home through Telok Ayer. Then sleep.',
  go:[['walk',[LPS,[103.8475,1.281],HOTEL]]],
  how:[['walk','About 15 min west via Telok Ayer St']],
- tip:'Set an alarm. You want to be out the door at 9am.'}
+ tip:'Tomorrow is relaxed: Chinatown is right outside.'}
 ],[
-{t:'09:00',n:'Check out',wp:'Chinatown, Singapore',s:'Start',at:HOTEL,sc:'capsule',
- look:'Slow morning, since the temples are done. Check out (by 11am) and have breakfast at a hawker near the hotel before the museum opens at 10.',
- how:[['walk','You start at 46 Smith St']],tip:'Your friend says skip the famous Maxwell chicken rice. If your big bag is at the hotel, bring it along today (no T2 storage stop).'},
-{t:'10:00 – 11:30',n:'National Museum',wp:'National Museum of Singapore',s:'Museum',at:NMS,sc:'museum',
+{t:'09:00',n:'Check out · store luggage',s:'Check out',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
+ look:'Check out, and ask reception to keep your big bag until about 11:45. Breakfast at a hawker nearby.',
+ how:[['walk','You start at 46 Smith St']],tip:'Your friend says skip the famous Maxwell chicken rice.'},
+{t:'09:00 – 09:45',n:'Chinatown temples',s:'Temples',wp:'Buddha Tooth Relic Temple and Museum',at:TEMP,sc:'temple',
+ look:'The red, multi-roofed Buddha Tooth Relic Temple, and nearby the colourful tiered tower of Sri Mariamman, Singapore’s oldest Hindu temple.',
+ go:[['walk',[HOTEL,TEMP]]],
+ how:[['walk','3–5 min. Both temples are in the streets around your hotel.']],
+ tip:'Cover your shoulders and knees for the temples.'},
+{t:'10:00 – 11:15',n:'National Museum',s:'Museum',wp:'National Museum of Singapore',at:NMS,sc:'museum',
  look:'A white neoclassical building with a stained-glass dome. Inside is 700 years of Singapore history, with immersive galleries.',
- go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL]],['walk',[BCL,NMS]]],
+ go:[['walk',[TEMP,CTN]],['DT',[CTN,FTC,BCL]],['walk',[BCL,NMS]]],
  how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bencoolen (2 stops)'],['walk','About 5 min to 93 Stamford Rd']],
- friend:'national museum แล้วแต่ exhibition ช่วงนั้นด้วย',tip:'Open daily 10am–7pm. Tourists pay S$24.'},
-{t:'12:00 – 13:00',n:'Joo Chiat',wp:'Joo Chiat',s:'Shophouses',at:JC,sc:'shophouses',
- look:'Rows of pastel Peranakan shophouses with ornate tiles, plus cafés. Koon Seng Road is the classic photo spot.',
- go:[['walk',[NMS,[103.8497,1.2934]]],['B33',[[103.8497,1.2934],[103.8545,1.2955],[103.8635,1.3005],[103.8750,1.3040],[103.8880,1.3080],[103.8960,1.3095],[103.9000,1.3112]]],['walk',[[103.9000,1.3112],JC]]],
- how:[['walk','Walk to the Armenian Ch bus stop on Hill Street, about 5 min from the museum'],['B33','Bus 33 straight to the “Aft Koon Seng Rd” stop (about 30 min, no changes). Wave it down, tap in at the front, press the bell when Google Maps shows you are one stop away, tap out at the rear door.'],['walk','You are on Koon Seng Rd. Have lunch here.']],
- friend:'คาเฟ่ๆๆ ตึกแถวสวย ถ้าไม่ชอบผ่านได้',tip:'If you skip it, walk about 10 min from the museum to City Hall MRT and ride the EW line to the airport (change at Tanah Merah).'},
-{t:'13:30',n:'Jewel · Rain Vortex',wp:'Jewel Changi Airport',s:'Jewel',at:JWL,sc:'jewel',
+ friend:'national museum แล้วแต่ exhibition ช่วงนั้นด้วย',tip:'Open daily 10am–7pm. Tourists pay S$24. Skip it if you’re tired; this is the optional stop.'},
+{t:'11:45',n:'Hotel · pick up luggage',s:'Luggage',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
+ look:'Collect your big bag from reception.',
+ go:[['walk',[NMS,BCL]],['DT',[BCL,FTC,CTN]],['walk',[CTN,HOTEL]]],
+ how:[['walk','Back to Bencoolen MRT'],['DT','Bencoolen → Chinatown (2 stops)'],['walk','4 min to the hotel']],
+ tip:'Use the lifts at Chinatown MRT with the big bag.'},
+{t:'12:45 – 14:00',n:'Jewel · Rain Vortex',s:'Jewel',wp:'Jewel Changi Airport',at:JWL,sc:'jewel',
  look:'A glass doughnut-shaped dome with the world’s tallest indoor waterfall pouring through the middle, surrounded by terraced forest.',
- go:[['walk',[JC,EUN]],['EW',[EUN,KBG,BDK,TNM]],['EW',[TNM,EXP,CGA]],['walk',[CGA,JWL]]],
- how:[['walk','About 10 min to Eunos MRT'],['EW','Eunos → Tanah Merah. Change to the Changi Airport train.'],['EW','Tanah Merah → Changi Airport (2 stops)'],['walk','Follow the signs to Jewel']],
- friend:'cheesecake queic อร่อยมาก',tip:'The Rain Vortex runs 10am–10pm. Queic by Olivia in Jewel is open 10am–10pm daily.'},
-{t:'14:10',n:'T2 · bag & check-in',wp:'Changi Airport',s:'Fly',at:T2,sc:'t2',
- look:'Collect your bag at T2, change clothes if you like, check in, and fly at 5:10pm.',
+ go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL,...DTE.slice().reverse(),EXP]],['EW',[EXP,CGA]],['walk',[CGA,JWL]]],
+ how:[['walk','4 min to Chinatown MRT, using the lifts'],['DT','Chinatown → Expo on the blue Downtown Line, with no changes (about 40 min)'],['EW','Expo → Changi Airport (1 stop)'],['walk','Follow the signs to Jewel. Grab a trolley for the bag.']],
+ friend:'cheesecake queic อร่อยมาก',tip:'The Rain Vortex runs 10am–10pm. Queic by Olivia in Jewel is open 10am–10pm daily. Have lunch here.'},
+{t:'14:10',n:'T2 · check-in',s:'Fly',wp:'Changi Airport',at:T2,sc:'t2',
+ look:'Check in your big bag at the Singapore Airlines counters in T2 and fly at 5:10pm.',
  go:[['walk',[JWL,T2]]],
- how:[['walk','About 10 min via the link bridge from Jewel to T2'],['walk','Bag pickup: Level 1, Arrival Hall North. Then go up to Departures.']],
- tip:'SIA flights to Bangkok use T2. Confirm your terminal in the SIA app 48 hours before you fly.'}
+ how:[['walk','About 10 min via the link bridge from Jewel to T2'],['walk','Departure Hall, Level 2. Check the screens for your SQ counter row.']],
+ tip:'SIA flights to Bangkok use T2. Confirm the terminal in the SIA app.'}
 ]];
 
-const MINS=[[[null,null],[5,3,40,4],[4],[4,2,12,4,8,3],[12,4,6,12,5],[5,20,5],[4,6,12],[18],[15],[25],[10],[15]],[[null],[4,4,5],[5,30,3],[10,8,6,8],[10,null]]];
+const MINS=[[[null,null],[5,3,40,4],[3],[2,2,12,4,8,3],[12,4,6,12,5],[5,10,5,4,5],[5,4,6,4],[4,6,25],[15],[25],[10],[15]],[[null],[4],[4,4,5],[5,4,4],[4,40,3,8],[10,null]]];
 const IC={walk:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="13" cy="4" r="2.2"/><path d="M11 7.5l-3 2.2-1.2 4 1.8.5 1-3.2 1.3-.9-1.4 6.2-3.2 5.2 1.7 1 3.3-5.4 1.9 2v4.9h1.9v-5.8l-2.3-2.6.7-3.2 1.1 1.8h3.4v-1.8h-2.4l-1.8-3c-.4-.6-1-1-1.8-1-.5 0-.9.1-1.3.3z"/></svg>',train:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4 0-7 .5-7 4v9.5A3.5 3.5 0 008.5 19L7 20.5v.5h2l2-2h2l2 2h2v-.5L15.5 19a3.5 3.5 0 003.5-3.5V6c0-3.5-3-4-7-4zM8.5 17a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm7 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 11H7V6h10v5z"/></svg>'};
 IC.bus='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .9.4 1.7 1 2.2V20a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1.8c.6-.5 1-1.3 1-2.2V6c0-3.5-3.6-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM18 11H6V6h12v5z"/></svg>';
 const LL=p=>p[1]+','+p[0];
@@ -313,6 +324,8 @@ temple:()=>{const c=['#f4a261','#2a9d8f','#e76f51','#e9c46a','#8ab17d','#e07a5f'
 museum:()=>wrap('day',`<rect y="148" width="320" height="32" fill="#9cc58a"/><rect x="24" y="98" width="272" height="52" fill="#f8f6f0" stroke="#d9d2c2"/>${[40,62,240,262].map(x=>`<path d="M${x} 140 V118 Q${x+8} 108 ${x+16} 118 V140Z" fill="#7f97b2"/>`).join('')}${[118,136,154,172,190].map(x=>`<rect x="${x}" y="104" width="8" height="44" fill="#eee8db"/>`).join('')}<polygon points="106,100 160,76 214,100" fill="#efe9dc" stroke="#d9d2c2"/><rect x="128" y="58" width="64" height="18" fill="#f8f6f0" stroke="#d9d2c2"/><clipPath id="mc"><path d="M126 60 Q160 6 194 60Z"/></clipPath><path d="M126 60 Q160 6 194 60Z" fill="#7fb2d6"/><g clip-path="url(#mc)">${['#e63946','#ffc53d','#2a9d8f','#1f6feb','#f4a261','#8e5bd8'].map((c,i)=>`<rect x="${128+i*11}" y="10" width="11" height="52" fill="${c}" opacity=".55"/>`).join('')}</g><rect x="154" y="16" width="12" height="12" fill="#f8f6f0"/><polygon points="152,16 160,6 168,16" fill="#d9d2c2"/>`),
 shophouses:()=>{const c=['#f7a9b8','#9ed8c7','#ffd37a','#a8c5f0','#c9b6e8'];return wrap('day',`${c.map((col,i)=>{const x=8+i*61;return `<polygon points="${x-2},60 ${x+61},60 ${x+54},46 ${x+5},46" fill="#b5533c"/><rect x="${x}" y="60" width="59" height="90" fill="${col}" stroke="#fff" stroke-width="2"/><rect x="${x}" y="98" width="59" height="6" fill="#fff" opacity=".8"/>${[10,34].map(o=>`<path d="M${x+o} 92 V72 Q${x+o+7.5} 62 ${x+o+15} 72 V92Z" fill="#fff"/><rect x="${x+o+2}" y="74" width="11" height="17" fill="#3d8b6e"/>`).join('')}<path d="M${x+20} 150 V122 Q${x+29.5} 110 ${x+39} 122 V150Z" fill="#6b3e26"/>${[x+4,x+50].map(px=>`<rect x="${px}" y="108" width="5" height="42" fill="#fff"/>`).join('')}`}).join('')}<rect y="150" width="320" height="30" fill="#cbbfa8"/>`)},
 jewel:()=>{let g='';for(let x=0;x<=320;x+=22)g+=`<line x1="${x}" y1="0" x2="${160+(x-160)*0.3}" y2="160"/>`;for(let y=40;y<=160;y+=20)g+=`<line x1="0" y1="${y}" x2="320" y2="${y}"/>`;return wrap('day',`<clipPath id="jc"><path d="M-10 160 Q160 -10 330 160Z"/></clipPath><path d="M-10 160 Q160 -10 330 160Z" fill="#d6ecf5"/><g clip-path="url(#jc)" stroke="#a9c9da" stroke-width="1.2">${g}</g><ellipse cx="160" cy="34" rx="22" ry="6" fill="#8ec9e6"/><rect x="146" y="34" width="28" height="120" fill="url(#wf)" opacity=".9"/>${[150,156,162,168].map(x=>`<line x1="${x}" y1="38" x2="${x}" y2="150" stroke="#fff" stroke-width="1.5" opacity=".8"/>`).join('')}${[[0,150,110],[20,130,80],[40,112,50],[200,150,320],[230,130,300],[260,112,280]].map(([a,y,b])=>`<rect x="${Math.min(a,b)}" y="${y}" width="${Math.abs(b-a)}" height="14" rx="7" fill="#4aa05a"/>`).join('')}<ellipse cx="160" cy="156" rx="40" ry="8" fill="#7cc7ef"/><rect y="160" width="320" height="20" fill="#3f7a3a"/>`)},
+aquarium:()=>wrap('night',`<rect width="320" height="180" fill="#0b3d6b"/><rect x="0" y="0" width="320" height="150" fill="#0e5a96"/>${[40,110,190,260].map(x=>`<path d="M${x} 0 L${x+30} 150" stroke="#5fb4e8" stroke-width="10" opacity=".15"/>`).join('')}<path d="M110 70 Q160 40 210 70 Q160 84 110 70Z" fill="#1d2a3a"/><path d="M110 70 L80 60 L96 74Z" fill="#1d2a3a"/><path d="M200 70 L236 92" stroke="#1d2a3a" stroke-width="3"/>${[[60,110,'#ffb703'],[240,40,'#fb8500'],[270,120,'#ffb703'],[40,50,'#8ecae6'],[150,118,'#fb8500']].map(([x,y,c])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="5" fill="${c}"/><path d="M${x-10} ${y} l-7 -5 v10z" fill="${c}"/>`).join('')}<path d="M220 120 Q250 108 285 118 Q250 128 220 120Z" fill="#6c7a89"/><path d="M285 118 l10 -8 v16z" fill="#6c7a89"/>${[90,96,102].map((x,i)=>`<circle cx="${x+i*3}" cy="${30+i*14}" r="3" fill="none" stroke="#bde0fe"/>`).join('')}<rect y="150" width="320" height="30" fill="#061a2e"/>${[60,120,200].map(x=>`<circle cx="${x}" cy="160" r="7" fill="#0b1220"/><rect x="${x-6}" y="166" width="12" height="14" fill="#0b1220"/>`).join('')}`),
+cash:()=>wrap('in',`<rect x="20" y="30" width="280" height="70" rx="6" fill="#1b263b"/>${['THB  0.0395','USD  1.29','MYR  0.31','EUR  1.45'].map((t,i)=>`<text x="${40+(i%2)*130}" y="${56+Math.floor(i/2)*28}" fill="${i%2?'#7ef29a':'#ffd23d'}" font-family="monospace" font-size="15" font-weight="700">${t}</text>`).join('')}<rect x="20" y="110" width="280" height="50" fill="#c9a66b"/><rect x="40" y="96" width="240" height="14" fill="#e9dcc3"/><rect x="120" y="118" width="80" height="30" rx="4" fill="#fff"/><rect x="128" y="124" width="40" height="18" fill="#6fbf73"/><rect x="150" y="128" width="40" height="18" fill="#8fd694"/><rect y="160" width="320" height="20" fill="#b08968"/><text x="300" y="24" text-anchor="end" fill="#8a6d3b" font-size="10">sample rates</text>`),
 t2:()=>wrap('day',`<ellipse cx="250" cy="30" rx="30" ry="9" fill="#fff" opacity=".9"/><ellipse cx="60" cy="24" rx="24" ry="7" fill="#fff" opacity=".8"/><rect y="148" width="320" height="32" fill="#8d99ae"/><line y1="164" x2="320" y2="164" stroke="#fff" stroke-width="3" stroke-dasharray="18 12"/><rect x="18" y="46" width="126" height="74" rx="6" fill="#1b263b"/><text x="30" y="66" fill="#ffd23d" font-family="monospace" font-size="11" font-weight="700">T2 DEPARTURES</text><text x="30" y="86" fill="#fff" font-family="monospace" font-size="10">SIA  THAILAND</text><text x="30" y="102" fill="#7ef29a" font-family="monospace" font-size="10">17:10  CHECK-IN</text>${plane(222,86,-18)}${bag(150,122)}`)
 };
 
@@ -331,7 +344,7 @@ function draw(){
   h+=REG.map(([n,p])=>{const [x,y]=P(p);return `<text class="reg" x="${x}" y="${y}" data-fs="12" text-anchor="middle">${n}</text>`}).join('');
   D.forEach((s,i)=>{if(!s.go)return;h+=`<g class="leg" id="leg${i}">`+s.go.map(([m,p])=>{const c=MODE[m][0];const d=`<polyline points="${pts(p)}" fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round" data-sw="${m==='walk'?3:5}" ${m==='walk'?'data-da="1"':''}/>`;return d+(m==='walk'?'':p.map(q=>{const [x,y]=P(q);return `<circle class="stn" cx="${x}" cy="${y}" data-r="2.6" data-sw="1.2"/>`}).join(''))}).join('')+(()=>{const inf=legInfo(day,i),pp=s.go.flatMap(([,p])=>p),[x,y]=P(pp[Math.floor(pp.length/2)]);return `<text class="lt" x="${x}" y="${y}" data-y="${y}" data-dy="10" data-fs="13" data-sw="4">${inf.short} ${inf.total} min</text>`})()+`</g>`});
   D.forEach((s,i)=>{const [x,y]=P(s.at);h+=`<circle class="stop" id="st${i}" cx="${x}" cy="${y}" data-r="7" data-sw="2.5"/><text class="lbl" id="lb${i}" x="${x}" y="${y}" data-y="${y}" data-dy="14" data-fs="14" data-sw="4">${s.s}</text>`});
-  h+=`<path id="trk" d="" fill="none" stroke="none"/><g id="me"><circle class="ring" id="ring" data-r="14" data-sw="2.5"/><circle class="me" id="dot" data-r="8" data-sw="3"/></g>`;
+  h+=`<path id="trk" d="" fill="none" stroke="none"/><circle class="gps" id="gpos" cx="-9999" cy="-9999" data-r="7" data-sw="3"/><g id="me"><circle class="ring" id="ring" data-r="14" data-sw="2.5"/><circle class="me" id="dot" data-r="8" data-sw="3"/></g>`;
   svg.innerHTML=h;scaled=[...svg.querySelectorAll('[data-sw],[data-r],[data-fs],[data-dy]')];
   $('#strip').innerHTML=D.map((s,i)=>`<button data-i="${i}"><b>${s.t.split(' ')[0]}</b>${s.s}</button>`).join('');
 }
@@ -414,7 +427,7 @@ async function go(i,animate=true){
   $('#trip').innerHTML=inf.total?`<div class="sum">${inf.trains?IC.train:inf.buses?IC.bus:IC.walk}<span>${inf.label} · about ${inf.total} min</span><small>${inf.rides?`${inf.ride} min riding${inf.changes?`, ${inf.changes} change${inf.changes>1?'s':''}`:''} · ${inf.walk} min walking`:''}</small></div><div class="bar">${inf.parts.map(([mo,v])=>`<i class="${mo==='walk'?'w':''}" style="flex:${v};${mo==='walk'?'':'background:'+MODE[mo][0]}" title="${MODE[mo][1]} ${v} min"></i>`).join('')}</div>`:'';
   const prevAt=i?D[i-1].at:null,allWalk=!inf.rides;
   $('#links').innerHTML=(prevAt?`<a class="g" href="https://www.google.com/maps/dir/?api=1&origin=${LL(prevAt)}&destination=${LL(s.at)}&travelmode=${allWalk?'walking':'transit'}" target="_blank" rel="noopener">Route in Google Maps</a>${allWalk?`<a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route=${LL(prevAt)}%3B${LL(s.at)}" target="_blank" rel="noopener">Walking route on OpenStreetMap</a>`:`<a href="https://www.openstreetmap.org/?mlat=${s.at[1]}&mlon=${s.at[0]}#map=17/${s.at[1]}/${s.at[0]}" target="_blank" rel="noopener">Place on OpenStreetMap</a>`}`:`<a class="g" href="https://www.openstreetmap.org/?mlat=${s.at[1]}&mlon=${s.at[0]}#map=17/${s.at[1]}/${s.at[0]}" target="_blank" rel="noopener">Map on OpenStreetMap</a>`)+`<a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.n+' Singapore')}" target="_blank" rel="noopener">Real photos</a>`;
-  $('#how').innerHTML=s.how.map(([m,t],k)=>`<li><span class="chip ${m==='walk'?'walk':''}" style="${m==='walk'?'':'background:'+MODE[m][0]}">${m==='walk'?IC.walk+'Walk':isBus(m)?IC.bus+MODE[m][1]:IC.train+m}</span><span>${t}</span><span class="min">${mm[k]!=null?mm[k]+' min':''}</span></li>`).join('');
+  $('#how').innerHTML=s.how.map(([m,t],k)=>`<li><span class="chip ${m==='walk'?'walk':''}" style="${m==='walk'?'':'background:'+MODE[m][0]}">${m==='walk'?IC.walk+'Walk':isBus(m)?IC.bus+MODE[m][1]:IC.train+(MODE[m][3]||m)}</span><span>${t}</span><span class="min">${mm[k]!=null?mm[k]+' min':''}</span></li>`).join('');
   $('#friend').hidden=!s.friend;$('#friend').innerHTML=s.friend?`<b>Your friend:</b> ${s.friend}`:'';$('#tip').textContent=s.tip||'';
   $('#count').textContent=`Stop ${i+1} of ${D.length}`;$('#prev').disabled=i===0;$('#next').textContent=i===D.length-1?(day===0?'Go to Day 2 →':'Fly home ✈'):'Next stop →';
   document.querySelectorAll('#strip button').forEach(b=>{const on=+b.dataset.i===i;b.setAttribute('aria-current',on);if(on)b.scrollIntoView({block:'nearest',inline:'center',behavior:reduce?'auto':'smooth'})});
@@ -428,7 +441,7 @@ async function go(i,animate=true){
   const trk=$('#trk');trk.setAttribute('d','M'+lp.map(p=>P(p).join(',')).join(' L'));const L=trk.getTotalLength();
   await anim(Math.min(600+L*12,2200),t=>{if(tok!==busy)return;const p=trk.getPointAtLength(L*t);place(p.x,p.y)});
 }
-function setDay(d,start=0){day=d;$('#d1').setAttribute('aria-pressed',d===0);$('#d2').setAttribute('aria-pressed',d===1);draw();if(LM)drawL();setVB(fit(DAYS[d].flatMap((s,i)=>legPts(i)||[s.at])));place(...P(DAYS[d][start].at));go(start,false)}
+function setDay(d,start=0){setTimeout(gShow,0);day=d;$('#d1').setAttribute('aria-pressed',d===0);$('#d2').setAttribute('aria-pressed',d===1);draw();if(LM)drawL();setVB(fit(DAYS[d].flatMap((s,i)=>legPts(i)||[s.at])));place(...P(DAYS[d][start].at));go(start,false)}
 
 $('#next').addEventListener('click',()=>{const D=DAYS[day];if(cur<D.length-1)go(cur+1);else if(day===0)setDay(1);});
 $('#prev').addEventListener('click',()=>go(cur-1));
@@ -438,6 +451,24 @@ $('#strip').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#all').addEventListener('click',()=>{busy++;if(LM){LM.flyToBounds(L.latLngBounds(DAYS[day].flatMap((s,i)=>legPts(i)||[s.at]).map(LLp)),{padding:[40,40]});return}camera(fit(DAYS[day].flatMap((s,i)=>legPts(i)||[s.at])),800)});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')go(cur-1)});
 const ro=new ResizeObserver(()=>{setVB(vb);if(LM)LM.invalidateSize()});ro.observe(svg);ro.observe($('#lmap'));
+
+// ---------- live location ----------
+let gw=null,gDot=null,gAcc=null,gLast=null,gCenter=false;
+function gShow(){if(!gLast)return;const [la,lo,ac]=gLast;
+  if(LM){const ll=[la,lo];if(!gDot){gAcc=L.circle(ll,{radius:ac,color:'#1a73e8',weight:1,fillOpacity:.12,interactive:false}).addTo(LM);gDot=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).bindPopup('You are here').addTo(LM)}else{gDot.setLatLng(ll);gAcc.setLatLng(ll).setRadius(ac)}
+    if(gCenter){gCenter=false;LM.setView(ll,Math.max(LM.getZoom(),16))}}
+  else{const e=$('#gpos');if(e){const [x,y]=P([lo,la]);e.setAttribute('cx',x);e.setAttribute('cy',y);if(gCenter){gCenter=false;camera(fit([[lo,la]],30),700)}}}}
+function gMsg(t){const m=$('#locmsg');m.hidden=!t;m.textContent=t||''}
+$('#loc').addEventListener('click',()=>{
+  if(!navigator.geolocation){gMsg('This browser can’t share your location.');return}
+  gCenter=true;busy++;
+  if(gw!==null){gShow();return}
+  $('#loc').classList.add('on');$('#loc').textContent='Finding…';
+  gw=navigator.geolocation.watchPosition(p=>{gLast=[p.coords.latitude,p.coords.longitude,p.coords.accuracy||30];$('#loc').textContent='Me';gMsg('');gShow()},
+    e=>{$('#loc').classList.remove('on');$('#loc').textContent='Find me';navigator.geolocation.clearWatch(gw);gw=null;
+      gMsg(e.code===1?'Location is blocked. On iPhone: Settings → Privacy & Security → Location Services → Safari Websites → While Using. Then reload and tap Find me.':'Couldn’t get your location. Try again outside or near a window.')},
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+});
 $('#now').addEventListener('click',()=>{const n=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Singapore',hour:'2-digit',minute:'2-digit',hour12:false});let k=0;DAYS[day].forEach((q,j)=>{if(q.t.slice(0,5)<=n)k=j});go(k)});
 startLeaflet();if(LM)LM.on('zoomend',farCheck);
 setDay(0);
