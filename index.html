@@ -207,7 +207,7 @@ const RDB=[103.817,1.2893],HWS=[103.816,1.2766],MXW=[103.8448,1.2806],HOTEL=[103
 
 nm(CGA,'Changi Airport MRT');nm(EXP,'Expo MRT');nm(TNM,'Tanah Merah MRT · change trains here');nm(BDK,'Bedok MRT');nm(KBG,'Kembangan MRT');nm(EUN,'Eunos MRT');nm(PYL,'Paya Lebar MRT');nm(ALJ,'Aljunied MRT');nm(KAL,'Kallang MRT');nm(LAV,'Lavender MRT');nm(BUG,'Bugis MRT');nm(CTH,'City Hall MRT');nm(RFP,'Raffles Place MRT');nm(TJP,'Tanjong Pagar MRT');nm(OTP,'Outram Park MRT');nm(TIB,'Tiong Bahru MRT');nm(RDH,'Redhill MRT');nm(QNS,'Queenstown MRT');nm(CMW,'Commonwealth MRT');nm(BNV,'Buona Vista MRT · change lines here');nm(ONN,'one-north MRT');nm(KTR,'Kent Ridge MRT');nm(HPV,'Haw Par Villa MRT');nm(PSP,'Pasir Panjang MRT');nm(LBD,'Labrador Park MRT');nm(TLB,'Telok Blangah MRT');nm(HBF,'HarbourFront MRT');nm(CTN,'Chinatown MRT');nm(TLA,'Telok Ayer MRT');nm(DTN,'Downtown MRT');nm(BFT,'Bayfront MRT');nm(FTC,'Fort Canning MRT');nm(BCL,'Bencoolen MRT');nm(BRB,'Bras Basah MRT');nm(ESN,'Esplanade MRT');nm(PMN,'Promenade MRT');nm(NCH,'Nicoll Highway MRT');nm(STD,'Stadium MRT');nm(MTB,'Mountbatten MRT');nm(DKT,'Dakota MRT');nm(RDB,'Bus stop outside Redhill MRT · board bus 145');nm(HWS,'Bus stop “Bef Telok Blangah Hts” · bus 145 · stairs up to the bridge');nm(MXW,'Maxwell Stn bus stop · get off bus 145');nm([103.776,1.3005],'NUS shuttle stop near the museum · get off D2');nm([103.8497,1.2934],'Bus stop “Armenian Ch”, Hill St · board bus 33');nm([103.9,1.3112],'Bus stop near Koon Seng Rd · get off bus 33');
 const SMT=[103.8451,1.2827],HTEA=[103.8594,1.2838],CCX=[103.8431,1.2822],VIVO=[103.8226,1.2644],PPC=[103.8429,1.2848],HBS=[103.8216,1.2652],VCS=[103.8221,1.2642],RWST=[103.8213,1.2573],OCE=[103.8191,1.2585];
-nm(HBF,'HarbourFront MRT · VivoCity is right above');nm(SMT,'Sri Mariamman Temple');nm(PPC,'People’s Park Complex · money changers');nm(HBS,'HarbourFront Stn / VivoCity bus stop · get off bus 145');nm(VCS,'VivoCity Level 3 · Sentosa Express station');nm(RWST,'Resorts World station · Sentosa Express');
+nm(HBF,'HarbourFront MRT · VivoCity is right above');nm(PPC,'People’s Park Complex · money changers');nm(HBS,'HarbourFront Stn / VivoCity bus stop · get off bus 145');nm(VCS,'VivoCity Level 3 · Sentosa Express station');nm(RWST,'Resorts World station · Sentosa Express');
 const DAYS=[[
 {t:'08:00',n:'Changi Airport T2',s:'Land',wp:'Changi Airport',at:T2,sc:'plane',
  look:'You land at Changi and take your big bag straight to the hotel.',
@@ -264,48 +264,38 @@ const DAYS=[[
  how:[['walk','About 15 min west via Telok Ayer St']],
  tip:'Tomorrow is relaxed: Chinatown is right outside.'}
 ],[
-{t:'07:15',n:'Wake up',s:'Wake up',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
- look:'Early start. You ate plenty of satay last night, so skip breakfast and head out.',
- how:[['walk','You start at 46 Smith St. Wear clothes that cover your shoulders and knees for the temples.']],
- tip:'Leave your packed bag in your pod or at reception while you visit the temples.'},
-{t:'07:30 – 08:15',n:'Buddha Tooth Relic Temple',s:'Temple 1',wp:'Buddha Tooth Relic Temple and Museum',at:TEMP,sc:'temple',
- look:'A five-storey red-and-gold Tang-dynasty-style temple housing what is believed to be a tooth of the Buddha. Free to enter.',
- go:[['walk',[HOTEL,TEMP]]],
- how:[['walk','About 4 min to 288 South Bridge Road']],
- tip:'The main halls open early. The relic chamber upstairs opens at 9am, so you may not see the relic itself this early. No photos on the relic floor.'},
-{t:'08:20 – 08:50',n:'Sri Mariamman Temple',s:'Temple 2',wp:'Sri Mariamman Temple, Singapore',at:SMT,sc:'temple',
- look:'Singapore’s oldest Hindu temple, with a towering tiered gateway covered in colourful sculptures of deities.',
- go:[['walk',[TEMP,SMT]]],
- how:[['walk','About 2 min up South Bridge Road to number 244']],
- tip:'Take your shoes off before going in (there’s a shoe rack). Mornings are open; it closes around midday.'},
 {t:'09:30',n:'Check out · leave luggage',s:'Check out',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
- look:'Check out, and ask reception to keep your big bag until about 12:15. The museum doesn’t allow large backpacks or cabin bags in its galleries.',
- go:[['walk',[SMT,HOTEL]]],
- how:[['walk','About 3 min back to the hotel']],
+ look:'Slept in, temples skipped. Check out and ask reception to keep your big bag until about 13:00.',
+ how:[['walk','You start at 46 Smith St']],
  tip:'Keep your passport, phone and card on you.'},
-{t:'10:00 – 12:00',n:'National Museum',s:'Museum',wp:'National Museum of Singapore',at:NMS,sc:'museum',
+{t:'10:00 – 12:30',n:'National Museum',s:'Museum',wp:'National Museum of Singapore',at:NMS,sc:'museum',
  look:'A white neoclassical building with a stained-glass dome. Inside is 700 years of Singapore history, with immersive galleries.',
  go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL]],['walk',[BCL,NMS]]],
- how:[['walk','Leave at about 9:40, 4 min to Chinatown MRT'],['DT','Chinatown → Bencoolen (2 stops)'],['walk','About 5 min to 93 Stamford Rd. Doors open at 10am.']],
- friend:'national museum แล้วแต่ exhibition ช่วงนั้นด้วย',tip:'Open daily 10am–7pm. Tourists pay S$24.'},
-{t:'12:15 – 12:30',n:'Hotel · pick up luggage',s:'Luggage',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
- look:'Collect your big bag from reception and head for the airport.',
+ how:[['walk','4 min to Chinatown MRT'],['DT','Chinatown → Bencoolen (2 stops)'],['walk','About 5 min to 93 Stamford Rd']],
+ friend:'national museum แล้วแต่ exhibition ช่วงนั้นด้วย',tip:'Open daily 10am–7pm. Tourists pay S$24. Leave by 12:35 to be back at the hotel by 13:00.'},
+{t:'13:00',n:'Hotel · pick up luggage',s:'Luggage',wp:'Chinatown, Singapore',at:HOTEL,sc:'capsule',
+ look:'Collect your big bag from reception and head straight to the airport.',
  go:[['walk',[NMS,BCL]],['DT',[BCL,FTC,CTN]],['walk',[CTN,HOTEL]]],
  how:[['walk','Back to Bencoolen MRT'],['DT','Bencoolen → Chinatown (2 stops)'],['walk','4 min to the hotel']],
  tip:'Use the lifts at Chinatown MRT with the big bag.'},
-{t:'13:30 – 15:00',n:'Jewel · drop bag & Rain Vortex',s:'Jewel',wp:'Jewel Changi Airport',at:JWL,sc:'jewel',
+{t:'14:10',n:'T2 · check in bag',s:'Check in',wp:'Changi Airport',at:T2,sc:'t2',
+ look:'Terminal 2, Departure Hall (Level 2). Find the Singapore Airlines counter row on the screens and drop your big bag.',
+ go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL,...DTE.slice().reverse(),EXP]],['EW',[EXP,CGA]],['walk',[CGA,T2]]],
+ how:[['walk','4 min to Chinatown MRT (use the lifts)'],['DT','Chinatown → Expo on the blue Downtown Line, with no changes (about 40 min)'],['EW','Expo → Changi Airport (1 stop)'],['walk','Follow the signs for Terminal 2, Departures (Level 2)']],
+ tip:'SIA flights to Bangkok use T2. Check your e-ticket or the SIA app to be sure. Counters usually open about 3 hours before departure, around 14:10 for your 17:10 flight.'},
+{t:'14:30 – 15:30',n:'Jewel · Rain Vortex',s:'Jewel',wp:'Jewel Changi Airport',at:JWL,sc:'jewel',
  look:'A glass doughnut-shaped dome with the world’s tallest indoor waterfall pouring through the middle, surrounded by terraced forest.',
- go:[['walk',[HOTEL,CTN]],['DT',[CTN,FTC,BCL,...DTE.slice().reverse(),EXP]],['EW',[EXP,CGA]],['walk',[CGA,JWL]]],
- how:[['walk','4 min to Chinatown MRT (use the lifts)'],['DT','Chinatown → Expo on the blue Downtown Line, with no changes (about 40 min)'],['EW','Expo → Changi Airport (1 stop)'],['walk','Follow the signs to Jewel. Grab a trolley.']],
- friend:'cheesecake queic อร่อยมาก',tip:'Drop your bag first. Singapore Airlines lets you check in at the Jewel Early Check-in counter (Level 1) from 24 hours until 3 hours before departure, so for a 17:10 flight that means by 14:10. Then explore bag-free: Rain Vortex (runs 10am–10pm), Queic by Olivia (open 10am–10pm daily) and lunch.'},
-{t:'15:00 – 15:10',n:'Jewel → T2 departures',s:'Fly',wp:'Changi Airport',at:T2,sc:'t2',
- look:'Walk from Jewel to Terminal 2 in about 5–10 minutes, then go through immigration. Your flight leaves at 17:10.',
+ go:[['walk',[T2,JWL]]],
+ how:[['walk','From T2, take the link bridge to Jewel. The airport puts the walk at about 5–10 minutes.']],
+ friend:'cheesecake queic อร่อยมาก',tip:'The Rain Vortex runs 10am–10pm. Queic by Olivia and HEYTEA are both in Jewel. Have lunch here.'},
+{t:'15:40',n:'T2 · immigration',s:'Fly',wp:'Changi Airport',at:T2,sc:'t2',
+ look:'Walk back to T2 and go through departure immigration. Your flight leaves at 17:10.',
  go:[['walk',[JWL,T2]]],
- how:[['walk','Take the link bridge from Jewel to T2. The airport puts the walk at about 5–10 minutes.'],['walk','Already checked in at Jewel? Go straight to departure immigration. If not, use the Singapore Airlines counters in the T2 Departure Hall.']],
- tip:'Leave Jewel by 15:00, so you’re through immigration with plenty of time before boarding.'}
+ how:[['walk','Link bridge back to T2, about 5–10 min'],['walk','Departure immigration, then follow the signs to your gate']],
+ tip:'Aim to be through immigration by about 16:00. Gates at Changi do their own security check right at the gate.'}
 ]];
 
-const MINS=[[[null,null],[5,3,40,4],[3],[3],[2,2,12,4,8,3],[12,10,6,4],[4,6,10],[12],[20],[10],[15]],[[null],[4],[2],[3],[4,4,5],[5,4,4],[4,40,3,8],[8,null]]];
+const MINS=[[[null,null],[5,3,40,4],[3],[3],[2,2,12,4,8,3],[12,10,6,4],[4,6,10],[12],[20],[10],[15]],[[null],[4,4,5],[5,4,4],[4,40,3,8],[8],[8,null]]];
 const IC={walk:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="13" cy="4" r="2.2"/><path d="M11 7.5l-3 2.2-1.2 4 1.8.5 1-3.2 1.3-.9-1.4 6.2-3.2 5.2 1.7 1 3.3-5.4 1.9 2v4.9h1.9v-5.8l-2.3-2.6.7-3.2 1.1 1.8h3.4v-1.8h-2.4l-1.8-3c-.4-.6-1-1-1.8-1-.5 0-.9.1-1.3.3z"/></svg>',train:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-4 0-7 .5-7 4v9.5A3.5 3.5 0 008.5 19L7 20.5v.5h2l2-2h2l2 2h2v-.5L15.5 19a3.5 3.5 0 003.5-3.5V6c0-3.5-3-4-7-4zM8.5 17a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm7 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM17 11H7V6h10v5z"/></svg>'};
 IC.bus='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 16c0 .9.4 1.7 1 2.2V20a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-1.8c.6-.5 1-1.3 1-2.2V6c0-3.5-3.6-4-8-4s-8 .5-8 4v10zm3.5 1a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm9 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM18 11H6V6h12v5z"/></svg>';
 const LL=p=>p[1]+','+p[0];
